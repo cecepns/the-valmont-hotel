@@ -29,4 +29,18 @@ export const API_ENDPOINTS = {
     SEND: "/contact",
     NEWSLETTER: "/newsletter/subscribe",
   },
+  ADMIN: {
+    DASHBOARD: "/admin/dashboard",
+    RESERVATIONS: "/admin/reservations",
+    RESERVATION_DETAIL: (id) => `/admin/reservations/${id}`,
+    ROOMS_INVENTORY: "/admin/rooms-inventory",
+    ROOM_UNIT_DETAIL: (id) => `/admin/rooms-inventory/${id}`,
+  },
+  HOSTEX: {
+    STATUS: "/integrations/hostex/status",
+    SYNC_ALL: "/integrations/hostex/sync",
+    SYNC_CHANNEL: (channelId) => `/integrations/hostex/channels/${channelId}/sync`,
+    WEBHOOK: "/integrations/hostex/webhook",
+    LOGS: "/integrations/hostex/logs",
+  },
 };

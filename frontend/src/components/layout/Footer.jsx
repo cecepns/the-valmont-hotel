@@ -149,6 +149,9 @@ export default function Footer() {
             © {new Date().getFullYear()} {HOTEL_INFO.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
+            <Link href="/admin" className="hover:text-white transition-colors">
+              Admin PMS Demo
+            </Link>
             <Link href="/contact" className="hover:text-white transition-colors">
               FAQ & Policies
             </Link>

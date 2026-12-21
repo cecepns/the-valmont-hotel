@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
@@ -19,6 +20,9 @@ const EventInquiryModal = dynamic(
 );
 
 function ShellInner({ children }) {
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith("/admin");
+
   const {
     openBookingWithRoom,
     detailRoom,
@@ -26,6 +30,15 @@ function ShellInner({ children }) {
     inquiryVenue,
     closeInquiry,
   } = useHotelActions();
+
+  if (isAdminRoute) {
+    return (
+      <>
+        <ScrollProgressBar />
+        {children}
+      </>
+    );
+  }
 
   return (
     <>
