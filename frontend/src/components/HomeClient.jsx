@@ -1,22 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import HeroSection from "@/components/sections/HeroSection";
 import OverviewSection from "@/components/sections/OverviewSection";
+import JourneysSpotlightSection from "@/components/sections/JourneysSpotlightSection";
 import RoomsShowcaseHome from "@/components/sections/RoomsShowcaseHome";
 import OffersSection from "@/components/sections/OffersSection";
 import { useHotelActions } from "@/context/BookingContext";
-
-const GallerySection = dynamic(
-  () => import("@/components/sections/GallerySection"),
-  {
-    loading: () => (
-      <div className="py-24 text-center text-sm text-valmont-slate">
-        Loading visual tour...
-      </div>
-    ),
-  }
-);
 
 export default function HomeClient() {
   const { openBookingWithRoom, openRoomDetail } = useHotelActions();
@@ -27,9 +16,9 @@ export default function HomeClient() {
 
       <OverviewSection />
 
-      <RoomsShowcaseHome onViewDetail={openRoomDetail} />
+      <JourneysSpotlightSection />
 
-      <GallerySection />
+      <RoomsShowcaseHome onViewDetail={openRoomDetail} />
 
       <OffersSection
         onSelectOffer={(roomId, code) => openBookingWithRoom(roomId, code)}

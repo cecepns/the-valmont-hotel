@@ -8,11 +8,6 @@ import FloatingConcierge from "@/components/ui/FloatingConcierge";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import { BookingProvider, useHotelActions } from "@/context/BookingContext";
 
-const BookingModal = dynamic(
-  () => import("@/components/modals/BookingModal"),
-  { ssr: false }
-);
-
 const RoomDetailModal = dynamic(
   () => import("@/components/modals/RoomDetailModal"),
   { ssr: false }
@@ -25,11 +20,7 @@ const EventInquiryModal = dynamic(
 
 function ShellInner({ children }) {
   const {
-    bookingState,
-    updateBooking,
-    isBookingOpen,
     openBookingWithRoom,
-    closeBooking,
     detailRoom,
     closeRoomDetail,
     inquiryVenue,
@@ -44,13 +35,6 @@ function ShellInner({ children }) {
       <Footer />
       <MobileBottomNav />
       <FloatingConcierge onBookNow={() => openBookingWithRoom()} />
-
-      <BookingModal
-        isOpen={isBookingOpen}
-        onClose={closeBooking}
-        bookingState={bookingState}
-        onUpdateBooking={updateBooking}
-      />
 
       <RoomDetailModal
         room={detailRoom}

@@ -3,6 +3,7 @@ export default function sitemap() {
     process.env.NEXT_PUBLIC_SITE_URL || "https://thevalmonthotel.com";
   const routes = [
     "",
+    "/booking",
     "/rooms",
     "/offers",
     "/dining",

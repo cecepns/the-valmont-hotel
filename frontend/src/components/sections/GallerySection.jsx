@@ -44,7 +44,7 @@ export default function GallerySection() {
               key={cat}
               type="button"
               onClick={() => setActiveCat(cat)}
-              className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] rounded-sm transition-all ${
+              className={`px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] rounded-sm transition-all cursor-pointer ${
                 activeCat === cat
                   ? "bg-valmont-burgundy text-white shadow-sm"
                   : "bg-white text-valmont-slate border border-valmont-sand hover:border-valmont-burgundy hover:text-valmont-burgundy"
@@ -61,13 +61,11 @@ export default function GallerySection() {
             <motion.button
               key={item.id}
               type="button"
-              layout
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.4 }}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.3) }}
               onClick={() => setLightboxIdx(idx)}
-              className="group relative aspect-[16/11] rounded-sm overflow-hidden shadow-sm hover:shadow-luxury text-left focus:outline-none focus:ring-2 focus:ring-valmont-gold"
+              className="group relative aspect-[16/11] rounded-sm overflow-hidden shadow-luxury hover:shadow-luxury-lg ring-1 ring-white/15 text-left focus:outline-none focus:ring-2 focus:ring-valmont-gold cursor-pointer"
             >
               <Image
                 src={item.image}
