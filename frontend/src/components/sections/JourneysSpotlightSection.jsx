@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 const JOURNEYS = [
   {
@@ -46,6 +47,7 @@ const JOURNEYS = [
 ];
 
 export default function JourneysSpotlightSection() {
+  const { t } = useLanguage();
   const [activeIdx, setActiveIdx] = useState(0);
   const total = JOURNEYS.length;
 
@@ -65,11 +67,10 @@ export default function JourneysSpotlightSection() {
       <section className="py-20 lg:py-24 bg-white overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 text-center mb-12">
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium uppercase tracking-[0.06em] text-valmont-burgundy">
-            A Sanctuary Where Journeys Begin
+            {t.journeys.heading}
           </h2>
           <p className="mt-3 text-sm sm:text-base text-valmont-slate">
-            The Valmont Hotel invites you to experience not just a stay — but a
-            refined highland journey.
+            {t.journeys.subheading}
           </p>
         </div>
 
@@ -150,7 +151,7 @@ export default function JourneysSpotlightSection() {
                       href={item.href}
                       className="inline-flex items-center justify-center px-7 py-2.5 border border-valmont-charcoal text-valmont-charcoal text-xs font-semibold uppercase tracking-[0.2em] hover:bg-valmont-burgundy hover:border-valmont-burgundy hover:text-white transition-colors shrink-0 self-start sm:self-center"
                     >
-                      Explore
+                      {t.journeys.explore}
                     </Link>
                   </div>
                 </motion.div>
@@ -202,28 +203,21 @@ export default function JourneysSpotlightSection() {
             className="w-full lg:w-1/2 text-white space-y-5"
           >
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium uppercase tracking-[0.06em] leading-tight">
-              Discover The
+              {t.journeys.discoverTitle1}
               <br />
-              Highland Sanctuary
+              {t.journeys.discoverTitle2}
             </h2>
 
             <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-              Journey beyond the ordinary and uncover the serene beauty of our
-              highland skyline. Wake up to misty mountain peaks from private
-              wrought-iron balconies, stroll through crystal-lit marble halls,
-              and unwind above the city at golden hour.
+              {t.journeys.discoverP1}
             </p>
 
             <p className="text-sm sm:text-base text-white/85 leading-relaxed">
-              Whether you are seeking an intimate romantic escape, a refined
-              family holiday, or an inspiring setting for executive gatherings,
-              experience it all at The Valmont Hotel—your premier sanctuary in
-              the heart of the highlands.
+              {t.journeys.discoverP2}
             </p>
 
             <p className="text-sm text-valmont-gold-light font-medium tracking-wide">
-              From Timeless Architecture to Panoramic Horizons — Your Stay
-              Starts Here.
+              {t.journeys.discoverTagline}
             </p>
 
             <div className="pt-2">
@@ -231,7 +225,7 @@ export default function JourneysSpotlightSection() {
                 href="/facilities"
                 className="inline-flex items-center justify-center px-8 py-3 border border-white text-white text-xs font-semibold uppercase tracking-[0.22em] hover:bg-white hover:text-valmont-charcoal transition-all duration-300"
               >
-                Explore
+                {t.journeys.explore}
               </Link>
             </div>
           </motion.div>

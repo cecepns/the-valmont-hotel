@@ -42,6 +42,8 @@ export const API_ENDPOINTS = {
   },
   HOSTEX: {
     STATUS: "/integrations/hostex/status",
+    CONNECT: "/integrations/hostex/connect",
+    DISCONNECT: "/integrations/hostex/disconnect",
     SYNC_ALL: "/integrations/hostex/sync",
     SYNC_CHANNEL: (channelId) => `/integrations/hostex/channels/${channelId}/sync`,
     UPDATE_CHANNEL: (channelId) => `/integrations/hostex/channels/${channelId}`,

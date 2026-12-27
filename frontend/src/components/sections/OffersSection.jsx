@@ -6,11 +6,13 @@ import { motion } from "framer-motion";
 import { Tag, Copy, Star, Quote, ArrowRight } from "lucide-react";
 import { TESTIMONIALS } from "@/data/hotelData";
 import { useHotelContent } from "@/hooks/useHotelContent";
+import { useLanguage } from "@/context/LanguageContext";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Button from "@/components/ui/Button";
 
 export default function OffersSection({ onSelectOffer }) {
   const { offers } = useHotelContent();
+  const { t } = useLanguage();
   const handleCopyCode = (code) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(code);
@@ -22,9 +24,9 @@ export default function OffersSection({ onSelectOffer }) {
     <section id="offers" className="py-20 lg:py-28 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="EXCLUSIVE PACKAGES"
-          title="Curated Stays & Seasonal Privileges"
-          description="Elevate your highland getaway with direct-booking offers crafted for romantic retreats, families, and corporate travelers."
+          eyebrow={t.offers.eyebrow}
+          title={t.offers.title}
+          description={t.offers.description}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -87,7 +89,7 @@ export default function OffersSection({ onSelectOffer }) {
                     onSelectOffer(offer.recommendedRoom, offer.code)
                   }
                 >
-                  Claim Offer
+                  {t.offers.claimOffer}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -99,10 +101,10 @@ export default function OffersSection({ onSelectOffer }) {
         <div className="mt-24 pt-16 border-t border-valmont-sand">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-semibold uppercase tracking-[0.28em] text-valmont-burgundy">
-              GUEST IMPRESSIONS
+              {t.offers.guestEyebrow}
             </span>
             <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-valmont-charcoal mt-2">
-              Cherished Moments Shared by Our Guests
+              {t.offers.guestTitle}
             </h3>
           </div>
 

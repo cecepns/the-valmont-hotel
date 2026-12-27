@@ -77,7 +77,16 @@ CREATE TABLE IF NOT EXISTS reservations (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- 5. Hostex Channel Manager Connections
+-- 5. Hostex Channel Manager Settings
+CREATE TABLE IF NOT EXISTS hostex_settings (
+  id INT PRIMARY KEY DEFAULT 1,
+  is_connected TINYINT(1) NOT NULL DEFAULT 0,
+  property_id VARCHAR(80) NOT NULL DEFAULT '',
+  api_token VARCHAR(150) NOT NULL DEFAULT '',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- 6. Hostex Channel Manager Connections
 CREATE TABLE IF NOT EXISTS hostex_channels (
   id VARCHAR(64) PRIMARY KEY,
   name VARCHAR(150) NOT NULL,
@@ -221,11 +230,15 @@ INSERT INTO reservations (id, guest_name, email, phone, room_unit, room_type, ch
 ('VLM-90135', 'Budi Santoso', 'budi.s@example.com', '+62 819 1122 3344', '202', 'Executive Deluxe Room', 'Agoda', DATE_SUB(CURDATE(), INTERVAL 4 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), 2, 1, '', 3750000, 'Checked Out', 1)
 ON DUPLICATE KEY UPDATE status = VALUES(status);
 
+INSERT INTO hostex_settings (id, is_connected, property_id, api_token) VALUES
+(1, 0, '', '')
+ON DUPLICATE KEY UPDATE id = VALUES(id);
+
 INSERT INTO hostex_channels (id, name, hostex_listing_id, mapped_rooms, commission, status, two_way_sync, last_sync, bookings_this_month) VALUES
-('ch-booking', 'Booking.com', 'HX-BDC-88412', 9, '15%', 'Connected', 1, '2 mins ago', 42),
-('ch-agoda', 'Agoda', 'HX-AGD-33109', 9, '15%', 'Connected', 1, '4 mins ago', 28),
-('ch-airbnb', 'Airbnb', 'HX-ABB-51204', 5, '14%', 'Connected', 1, '5 mins ago', 19),
-('ch-traveloka', 'Traveloka', 'HX-TVK-77210', 9, '15%', 'Connected', 1, '8 mins ago', 34),
+('ch-booking', 'Booking.com', 'HX-BDC-88412', 9, '15%', 'Disconnected', 0, 'Not synced', 42),
+('ch-agoda', 'Agoda', 'HX-AGD-33109', 9, '15%', 'Disconnected', 0, 'Not synced', 28),
+('ch-airbnb', 'Airbnb', 'HX-ABB-51204', 5, '14%', 'Disconnected', 0, 'Not synced', 19),
+('ch-traveloka', 'Traveloka', 'HX-TVK-77210', 9, '15%', 'Disconnected', 0, 'Not synced', 34),
 ('ch-direct', 'Direct Website (thevalmonthotel.com)', 'HX-DIR-00101', 9, '0%', 'Connected', 1, 'Real-time', 51)
 ON DUPLICATE KEY UPDATE last_sync = VALUES(last_sync);
 

@@ -1020,6 +1020,14 @@ app.post("/api/admin/upload", upload.single("file"), (req, res) => {
 
 app.get("/api/integrations/hostex/status", async (_, res, next) => {
   try {
+    const [settingRows] = await pool.query(
+      "SELECT is_connected, property_id, api_token FROM hostex_settings WHERE id = 1"
+    );
+    const settings = settingRows[0] || {
+      is_connected: 0,
+      property_id: "",
+      api_token: "",
+    };
     const [chRows] = await pool.query("SELECT * FROM hostex_channels ORDER BY id ASC");
     const [logRows] = await pool.query(
       "SELECT * FROM hostex_logs ORDER BY id DESC LIMIT 30"
@@ -1028,7 +1036,9 @@ app.get("/api/integrations/hostex/status", async (_, res, next) => {
     res.json({
       success: true,
       data: {
-        propertyId: process.env.HOSTEX_PROPERTY_ID || "HX-VALMONT-8810",
+        isConnected: Boolean(settings.is_connected),
+        propertyId: settings.property_id || "",
+        apiToken: settings.api_token || "",
         channels: chRows.map((c) => ({
           id: c.id,
           name: c.name,
@@ -1051,6 +1061,51 @@ app.get("/api/integrations/hostex/status", async (_, res, next) => {
     });
   } catch (err) {
     next(err);
+  }
+});
+
+app.post("/api/integrations/hostex/connect", async (req, res, next) => {
+  try {
+    const { propertyId, apiToken } = req.body;
+    if (!propertyId || !apiToken) {
+      return res.status(400).json({
+        success: false,
+        message: "Hostex Property ID and API Token are required.",
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO hostex_settings (id, is_connected, property_id, api_token)
+       VALUES (1, 1, ?, ?)
+       ON DUPLICATE KEY UPDATE is_connected = 1, property_id = VALUES(property_id), api_token = VALUES(api_token)`,
+      [String(propertyId).trim(), String(apiToken).trim()]
+    );
+
+    await pool.query(
+      "UPDATE hostex_channels SET status = 'Connected', two_way_sync = 1, last_sync = 'Just now'"
+    );
+    await addHostexLog(
+      "Hostex API",
+      `Connected Property ${String(propertyId).trim()} — 5 OTA channels activated`,
+      "success"
+    );
+
+    return res.json({ success: true, message: "Hostex connected successfully." });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+app.post("/api/integrations/hostex/disconnect", async (_, res, next) => {
+  try {
+    await pool.query("UPDATE hostex_settings SET is_connected = 0 WHERE id = 1");
+    await pool.query(
+      "UPDATE hostex_channels SET status = 'Disconnected', two_way_sync = 0, last_sync = 'Not synced' WHERE id != 'ch-direct'"
+    );
+    await addHostexLog("Hostex API", "Hostex Channel Manager disconnected", "info");
+    return res.json({ success: true, message: "Hostex disconnected." });
+  } catch (err) {
+    return next(err);
   }
 });
 

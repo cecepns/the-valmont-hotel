@@ -8,6 +8,7 @@ import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import FloatingConcierge from "@/components/ui/FloatingConcierge";
 import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
 import { BookingProvider, useHotelActions } from "@/context/BookingContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 
 const RoomDetailModal = dynamic(
   () => import("@/components/modals/RoomDetailModal"),
@@ -67,8 +68,10 @@ function ShellInner({ children }) {
 
 export default function SiteShell({ children }) {
   return (
-    <BookingProvider>
-      <ShellInner>{children}</ShellInner>
-    </BookingProvider>
+    <LanguageProvider>
+      <BookingProvider>
+        <ShellInner>{children}</ShellInner>
+      </BookingProvider>
+    </LanguageProvider>
   );
 }

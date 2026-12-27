@@ -5,10 +5,12 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Maximize2, Users, BedDouble, Sparkles } from "lucide-react";
 import { useHotelContent } from "@/hooks/useHotelContent";
+import { useLanguage } from "@/context/LanguageContext";
 import SectionHeader from "@/components/ui/SectionHeader";
 
 export default function RoomsShowcaseHome({ onViewDetail }) {
   const { rooms } = useHotelContent();
+  const { t } = useLanguage();
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const isHovering = hoveredIdx !== null;
   const activeRoom = isHovering ? rooms[hoveredIdx] : null;
@@ -17,9 +19,9 @@ export default function RoomsShowcaseHome({ onViewDetail }) {
     <section id="rooms" className="py-20 lg:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          eyebrow="MORE THAN A STAY"
-          title="Refined Rooms & Signature Suites"
-          description="Explore our signature accommodations crafted with neoclassical elegance, plush comfort, and serene highland views."
+          eyebrow={t.rooms.eyebrow}
+          title={t.rooms.title}
+          description={t.rooms.description}
         />
 
         {/* Mobile & Tablet (< lg): Horizontal Swipeable Carousel with Peek */}
@@ -58,7 +60,7 @@ export default function RoomsShowcaseHome({ onViewDetail }) {
                   </span>
                 </div>
                 <span className="px-6 py-2 border border-white/80 bg-black/25 backdrop-blur-sm text-white text-[11px] font-semibold uppercase tracking-[0.2em]">
-                  View Detail
+                  {t.rooms.viewDetail}
                 </span>
               </div>
             </div>
@@ -186,7 +188,7 @@ export default function RoomsShowcaseHome({ onViewDetail }) {
                       }}
                       className="px-7 py-2.5 border border-white bg-black/25 backdrop-blur-sm text-white text-xs font-semibold uppercase tracking-[0.22em] hover:bg-white hover:text-valmont-charcoal transition-all duration-300 cursor-pointer"
                     >
-                      View Detail
+                      {t.rooms.viewDetail}
                     </button>
                   </div>
                 </div>

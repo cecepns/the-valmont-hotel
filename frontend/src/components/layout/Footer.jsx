@@ -16,8 +16,10 @@ import {
 import { HOTEL_INFO, NAV_LINKS } from "@/data/hotelData";
 import { request } from "@/utils/request";
 import { API_ENDPOINTS } from "@/utils/endpoints";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -78,7 +80,7 @@ export default function Footer() {
 
           <div>
             <h4 className="font-serif text-lg font-semibold text-white mb-4">
-              Sitemap
+              {t.footer.sitemap}
             </h4>
             <ul className="space-y-2.5">
               {NAV_LINKS.map((link) => (
@@ -87,7 +89,7 @@ export default function Footer() {
                     href={link.href}
                     className="text-sm text-white/65 hover:text-valmont-gold-light transition-colors"
                   >
-                    {link.label}
+                    {t.nav[link.label] || link.label}
                   </Link>
                 </li>
               ))}
@@ -96,7 +98,7 @@ export default function Footer() {
 
           <div>
             <h4 className="font-serif text-lg font-semibold text-white mb-4">
-              Contact & Hours
+              {t.footer.contactHours}
             </h4>
             <ul className="space-y-3 text-sm text-white/70">
               <li className="flex items-start gap-3">
@@ -124,18 +126,17 @@ export default function Footer() {
 
           <div>
             <h4 className="font-serif text-lg font-semibold text-white mb-4">
-              The Valmont Circle
+              {t.footer.circleTitle}
             </h4>
             <p className="text-sm text-white/65 mb-4 leading-relaxed">
-              Subscribe for private seasonal packages, dining highlights, and
-              members-only highland retreat rates.
+              {t.footer.circleDesc}
             </p>
             <form onSubmit={handleSubscribe} className="space-y-2.5">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email address"
+                placeholder={t.footer.emailPlaceholder}
                 className="w-full px-4 py-2.5 text-sm bg-white/10 border border-white/20 rounded-sm text-white placeholder:text-white/45 focus:outline-none focus:border-valmont-gold"
               />
               <button
@@ -144,7 +145,7 @@ export default function Footer() {
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-valmont-burgundy hover:bg-valmont-burgundy-light text-white text-xs font-semibold uppercase tracking-[0.2em] rounded-sm transition-colors disabled:opacity-60"
               >
                 <Send className="w-3.5 h-3.5" />
-                {submitting ? "Subscribing..." : "Subscribe"}
+                {submitting ? t.footer.subscribing : t.footer.subscribe}
               </button>
             </form>
           </div>

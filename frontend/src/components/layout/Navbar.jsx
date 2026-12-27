@@ -8,9 +8,12 @@ import { Menu, X, CalendarCheck } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useScrollPosition } from "@/hooks/useScrollPosition";
 import { HOTEL_INFO, NAV_LINKS } from "@/data/hotelData";
+import { useLanguage } from "@/context/LanguageContext";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 
 export default function Navbar({ onBookNow }) {
   const { isScrolled } = useScrollPosition(40);
+  const { t } = useLanguage();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -67,14 +70,18 @@ export default function Navbar({ onBookNow }) {
                       : "text-white/90 hover:text-white after:w-0 hover:after:w-full"
                   }`}
                 >
-                  {link.label}
+                  {t.nav[link.label] || link.label}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right: Crisp Single-Line Outline CTA + Mobile Hamburger */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Right: Language Switcher + Crisp Single-Line Outline CTA + Mobile Hamburger */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="hidden sm:block">
+              <LanguageSwitcher light={!isScrolled} />
+            </div>
+
             <button
               type="button"
               onClick={onBookNow}
@@ -84,7 +91,7 @@ export default function Navbar({ onBookNow }) {
                   : "border-white text-white hover:bg-white hover:text-valmont-charcoal"
               }`}
             >
-              Book Now
+              {t.nav.bookNow}
             </button>
 
             <button
@@ -164,14 +171,20 @@ export default function Navbar({ onBookNow }) {
                             : "text-valmont-charcoal hover:bg-valmont-cream hover:text-valmont-burgundy"
                         }`}
                       >
-                        {link.label}
+                        {t.nav[link.label] || link.label}
                       </Link>
                     );
                   })}
                 </nav>
               </div>
 
-              <div className="pt-6 border-t border-valmont-sand">
+              <div className="pt-6 border-t border-valmont-sand space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-valmont-slate">
+                    Language
+                  </span>
+                  <LanguageSwitcher />
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -181,7 +194,7 @@ export default function Navbar({ onBookNow }) {
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-valmont-burgundy text-white text-xs font-semibold uppercase tracking-[0.18em] rounded-sm hover:bg-valmont-burgundy-dark transition-colors"
                 >
                   <CalendarCheck className="w-4 h-4" />
-                  Book Now
+                  {t.nav.bookNow}
                 </button>
               </div>
             </motion.aside>

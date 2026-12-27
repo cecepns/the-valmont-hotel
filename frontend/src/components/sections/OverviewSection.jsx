@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 const SHOWCASE_SLIDES = [
   {
@@ -44,6 +45,7 @@ const SHOWCASE_SLIDES = [
 ];
 
 export default function OverviewSection() {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(2);
 
   useEffect(() => {
@@ -78,20 +80,14 @@ export default function OverviewSection() {
         className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-4 mb-14 lg:mb-16"
       >
         <p className="text-sm sm:text-base text-valmont-slate leading-relaxed">
-          Rising gracefully against a dramatic highland mountain backdrop,{" "}
+          {t.overview.p1Prefix}{" "}
           <strong className="text-valmont-charcoal font-semibold">
             The Valmont Hotel
           </strong>{" "}
-          blends timeless European neoclassical elegance with warm, attentive
-          Indonesian hospitality. From crystal-lit marble arrival halls to
-          panoramic mountain-view suites, every moment is crafted for refined
-          rest.
+          {t.overview.p1}
         </p>
         <p className="text-sm sm:text-base text-valmont-slate leading-relaxed">
-          For business meetings, conferences, and social celebrations, The
-          Valmont Hotel features a pillarless Grand Ballroom, Le Valmont All-Day
-          Dining, and a 360° Sky Terrace Rooftop supported by our dedicated
-          24-hour Concierge.
+          {t.overview.p2}
         </p>
       </motion.div>
 

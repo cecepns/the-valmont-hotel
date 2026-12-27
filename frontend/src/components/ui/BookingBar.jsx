@@ -3,6 +3,7 @@
 import { Calendar, Users, Tag, Search } from "lucide-react";
 import { getDefaultDates } from "@/utils/formatters";
 import { useHotelActions } from "@/context/BookingContext";
+import { useLanguage } from "@/context/LanguageContext";
 import Button from "@/components/ui/Button";
 import LuxuryDatePicker from "@/components/ui/LuxuryDatePicker";
 import LuxurySelect from "@/components/ui/LuxurySelect";
@@ -17,6 +18,7 @@ const GUEST_ROOM_OPTIONS = [
 export default function BookingBar() {
   const { bookingState, updateBooking, openBookingWithRoom } =
     useHotelActions();
+  const { t } = useLanguage();
   const { today } = getDefaultDates();
 
   const handleSubmit = (e) => {
@@ -32,33 +34,33 @@ export default function BookingBar() {
       <div>
         <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-valmont-slate mb-1.5">
           <Calendar className="w-3.5 h-3.5 text-valmont-burgundy" />
-          Arrival
+          {t.bookingBar.arrival}
         </label>
         <LuxuryDatePicker
           value={bookingState.checkIn}
           minDate={today}
           onChange={(val) => updateBooking({ checkIn: val })}
-          placeholder="Select arrival"
+          placeholder={t.bookingBar.selectArrival}
         />
       </div>
 
       <div>
         <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-valmont-slate mb-1.5">
           <Calendar className="w-3.5 h-3.5 text-valmont-burgundy" />
-          Departure
+          {t.bookingBar.departure}
         </label>
         <LuxuryDatePicker
           value={bookingState.checkOut}
           minDate={bookingState.checkIn || today}
           onChange={(val) => updateBooking({ checkOut: val })}
-          placeholder="Select departure"
+          placeholder={t.bookingBar.selectDeparture}
         />
       </div>
 
       <div>
         <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-valmont-slate mb-1.5">
           <Users className="w-3.5 h-3.5 text-valmont-burgundy" />
-          Guests & Rooms
+          {t.bookingBar.guestsRooms}
         </label>
         <LuxurySelect
           value={`${bookingState.adults}-${bookingState.rooms}`}
@@ -73,7 +75,7 @@ export default function BookingBar() {
       <div>
         <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-valmont-slate mb-1.5">
           <Tag className="w-3.5 h-3.5 text-valmont-burgundy" />
-          Promo Code
+          {t.bookingBar.promoCode}
         </label>
         <input
           type="text"
@@ -93,7 +95,7 @@ export default function BookingBar() {
         className="w-full h-[42px] whitespace-nowrap"
       >
         <Search className="w-4 h-4" />
-        Book Now
+        {t.bookingBar.bookNow}
       </Button>
     </form>
   );

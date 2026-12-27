@@ -1,31 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import {
   Globe,
   RefreshCw,
   CheckCircle2,
+  AlertCircle,
   Copy,
   KeyRound,
   Activity,
   Link2,
+  Plug,
+  Unplug,
 } from "lucide-react";
 import { API_ENDPOINTS } from "@/utils/endpoints";
 
 export default function HostexIntegrationTab({
+  isConnected,
+  propertyId: initialPropertyId,
+  apiToken: initialApiToken,
   channels,
   logs,
+  onConnect,
+  onDisconnect,
   onSyncChannel,
   onSyncAll,
   onToggleTwoWay,
 }) {
   const [syncingId, setSyncingId] = useState(null);
   const [syncingAll, setSyncingAll] = useState(false);
-  const [workspaceId, setWorkspaceId] = useState("HX-VALMONT-8810");
-  const [apiKey, setApiKey] = useState("hx_live_98a7c4e2f109b881d77201");
+  const [connecting, setConnecting] = useState(false);
+  const [workspaceId, setWorkspaceId] = useState(initialPropertyId || "");
+  const [apiKey, setApiKey] = useState(initialApiToken || "");
 
-  const webhookUrl = `https://api.thevalmonthotel.com${API_ENDPOINTS.HOSTEX.WEBHOOK}`;
+  useEffect(() => {
+    if (initialPropertyId) setWorkspaceId(initialPropertyId);
+    if (initialApiToken) setApiKey(initialApiToken);
+  }, [initialPropertyId, initialApiToken]);
+
+  const webhookUrl = `https://api.kingcreativestudio.my.id/the-valmont-hotel/api${API_ENDPOINTS.HOSTEX.WEBHOOK}`;
 
   const handleCopyWebhook = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -34,22 +48,46 @@ export default function HostexIntegrationTab({
     toast.success("Hostex Webhook URL copied!");
   };
 
-  const handleSyncSingle = (channel) => {
-    setSyncingId(channel.id);
-    setTimeout(() => {
-      setSyncingId(null);
-      onSyncChannel(channel.id);
-      toast.success(`${channel.name} synchronized via Hostex!`);
-    }, 700);
+  const handleConnectSubmit = async (e) => {
+    e.preventDefault();
+    if (!workspaceId.trim() || !apiKey.trim()) {
+      toast.error("Please enter both Hostex Property ID and API Token.");
+      return;
+    }
+    setConnecting(true);
+    try {
+      await onConnect(workspaceId.trim(), apiKey.trim());
+    } finally {
+      setConnecting(false);
+    }
   };
 
-  const handleSyncAllClick = () => {
+  const handleSyncSingle = async (channel) => {
+    if (!isConnected && channel.id !== "ch-direct") {
+      toast.error("Connect your Hostex Property ID & API Token first.");
+      return;
+    }
+    setSyncingId(channel.id);
+    try {
+      await onSyncChannel(channel.id);
+      toast.success(`${channel.name} synchronized via Hostex!`);
+    } finally {
+      setSyncingId(null);
+    }
+  };
+
+  const handleSyncAllClick = async () => {
+    if (!isConnected) {
+      toast.error("Connect Hostex first before syncing OTA channels.");
+      return;
+    }
     setSyncingAll(true);
-    setTimeout(() => {
-      setSyncingAll(false);
-      onSyncAll();
+    try {
+      await onSyncAll();
       toast.success("All OTA channels synchronized with Hostex!");
-    }, 900);
+    } finally {
+      setSyncingAll(false);
+    }
   };
 
   return (
@@ -62,37 +100,61 @@ export default function HostexIntegrationTab({
               <Globe className="w-6 h-6 text-valmont-gold-light" />
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="font-serif text-2xl font-semibold text-valmont-charcoal">
                   Hostex Channel Manager Integration
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Connected
-                </span>
+                {isConnected ? (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Connected
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">
+                    <AlertCircle className="w-3.5 h-3.5" /> Not Connected
+                  </span>
+                )}
               </div>
               <p className="text-xs text-valmont-slate mt-1">
-                2-way real-time inventory, rate parity, and reservation webhook
-                synchronization powered by Hostex API.
+                {isConnected
+                  ? "2-way real-time inventory, rate parity, and reservation webhook synchronization is active."
+                  : "Enter your Hostex Property ID & API Token below to activate 2-way OTA synchronization."}
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={syncingAll}
-            onClick={handleSyncAllClick}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-valmont-burgundy hover:bg-valmont-burgundy-dark text-white text-xs font-semibold uppercase tracking-widest rounded-sm transition-colors disabled:opacity-60 cursor-pointer shrink-0"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${syncingAll ? "animate-spin" : ""}`}
-            />
-            {syncingAll ? "Syncing All..." : "Sync All Channels"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {isConnected && (
+              <>
+                <button
+                  type="button"
+                  onClick={onDisconnect}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold uppercase tracking-widest rounded-sm transition-colors cursor-pointer"
+                >
+                  <Unplug className="w-3.5 h-3.5" />
+                  Disconnect
+                </button>
+                <button
+                  type="button"
+                  disabled={syncingAll}
+                  onClick={handleSyncAllClick}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-valmont-burgundy hover:bg-valmont-burgundy-dark text-white text-xs font-semibold uppercase tracking-widest rounded-sm transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`w-4 h-4 ${syncingAll ? "animate-spin" : ""}`}
+                  />
+                  {syncingAll ? "Syncing All..." : "Sync All Channels"}
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
         {/* API Credentials & Webhook Configuration */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
-          <div>
+        <form
+          onSubmit={handleConnectSubmit}
+          className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-5 items-end"
+        >
+          <div className="md:col-span-3">
             <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-valmont-slate mb-1.5">
               <Link2 className="w-3.5 h-3.5 text-valmont-burgundy" />
               Hostex Property ID
@@ -101,11 +163,12 @@ export default function HostexIntegrationTab({
               type="text"
               value={workspaceId}
               onChange={(e) => setWorkspaceId(e.target.value)}
+              placeholder="e.g. HX-VALMONT-8810"
               className="w-full px-3.5 py-2 text-xs font-mono border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
             />
           </div>
 
-          <div>
+          <div className="md:col-span-4">
             <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-valmont-slate mb-1.5">
               <KeyRound className="w-3.5 h-3.5 text-valmont-burgundy" />
               Hostex API Token
@@ -114,11 +177,12 @@ export default function HostexIntegrationTab({
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
+              placeholder="hx_live_..."
               className="w-full px-3.5 py-2 text-xs font-mono border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
             />
           </div>
 
-          <div>
+          <div className="md:col-span-3">
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-valmont-slate mb-1.5">
               Webhook Callback URL
             </label>
@@ -139,21 +203,36 @@ export default function HostexIntegrationTab({
               </button>
             </div>
           </div>
-        </div>
+
+          <div className="md:col-span-2">
+            <button
+              type="submit"
+              disabled={connecting}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-valmont-charcoal hover:bg-valmont-burgundy text-white text-xs font-semibold uppercase tracking-wider rounded-sm transition-colors cursor-pointer disabled:opacity-60 h-[34px]"
+            >
+              <Plug className="w-3.5 h-3.5" />
+              {connecting
+                ? "Connecting..."
+                : isConnected
+                ? "Update Key"
+                : "Connect"}
+            </button>
+          </div>
+        </form>
       </div>
 
       {/* Connected OTA Channels Table + Live Activity Logs */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 bg-white rounded-sm border border-valmont-sand shadow-sm p-5">
           <h3 className="font-serif text-xl font-semibold text-valmont-charcoal mb-4">
-            Connected OTA Channels
+            OTA Channels
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-valmont-sand text-valmont-slate uppercase tracking-wider bg-valmont-cream/60">
                   <th className="py-3 px-3">Channel</th>
-                  <th className="py-3 px-3">Hostex Listing</th>
+                  <th className="py-3 px-3">Status</th>
                   <th className="py-3 px-3">Mapped</th>
                   <th className="py-3 px-3">2-Way Sync</th>
                   <th className="py-3 px-3">Last Sync</th>
@@ -166,11 +245,19 @@ export default function HostexIntegrationTab({
                     <td className="py-3.5 px-3 font-semibold text-valmont-charcoal">
                       {ch.name}
                       <span className="block text-[11px] font-normal text-valmont-slate">
-                        {ch.bookingsThisMonth} bookings this month
+                        {ch.hostexListingId}
                       </span>
                     </td>
-                    <td className="py-3.5 px-3 font-mono text-valmont-slate">
-                      {ch.hostexListingId}
+                    <td className="py-3.5 px-3">
+                      <span
+                        className={`px-2 py-0.5 rounded-sm text-[10px] font-semibold ${
+                          ch.status === "Connected"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {ch.status}
+                      </span>
                     </td>
                     <td className="py-3.5 px-3 text-valmont-charcoal">
                       {ch.mappedRooms} units

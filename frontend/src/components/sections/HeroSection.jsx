@@ -3,10 +3,12 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { useLanguage } from "@/context/LanguageContext";
 import Button from "@/components/ui/Button";
 import BookingBar from "@/components/ui/BookingBar";
 
 export default function HeroSection() {
+  const { t } = useLanguage();
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -55,7 +57,7 @@ export default function HeroSection() {
             transition={{ duration: 0.8 }}
             className="font-serif text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-semibold text-white uppercase lg:normal-case leading-[1.12] tracking-[0.06em] lg:tracking-tight drop-shadow-md"
           >
-            Timeless European Grandeur in the Highlands
+            {t.hero.title}
           </motion.h1>
 
           <motion.div
@@ -66,12 +68,12 @@ export default function HeroSection() {
           >
             <Link href="/rooms">
               <Button variant="gold" size="md">
-                Explore Rooms & Suites
+                {t.hero.exploreRooms}
               </Button>
             </Link>
             <Link href="/gallery">
               <Button variant="outline-light" size="md">
-                Visual Tour
+                {t.hero.visualTour}
               </Button>
             </Link>
           </motion.div>
