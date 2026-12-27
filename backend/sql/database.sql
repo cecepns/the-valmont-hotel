@@ -120,6 +120,16 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 9. Admin Users (PMS & Channel Manager Authentication)
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('Super Admin', 'Front Office', 'Manager') NOT NULL DEFAULT 'Front Office',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ============================================================================
 -- SEED DATA
 -- ============================================================================
@@ -224,3 +234,8 @@ INSERT INTO hostex_logs (time_label, channel, event, log_type) VALUES
 ('13:04:02', 'All Channels', '2-Way Availability Push: 9/9 room units synchronized', 'success'),
 ('12:58:41', 'Agoda', 'Rate Parity Update: Valmont Suite Room set to Rp 2.150.000', 'info'),
 ('12:49:10', 'Airbnb', 'iCal & API Calendar Block confirmed for Room 201', 'success');
+
+INSERT INTO admin_users (name, email, password_hash, role) VALUES
+('Valmont Administrator', 'admin@thevalmonthotel.com', SHA2('ValmontAdmin2026!', 256), 'Super Admin'),
+('Front Office Desk', 'frontoffice@thevalmonthotel.com', SHA2('ValmontFO2026!', 256), 'Front Office')
+ON DUPLICATE KEY UPDATE name = VALUES(name);

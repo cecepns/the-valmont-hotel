@@ -6,9 +6,11 @@ const mysql = require("mysql2/promise");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
+const AUTH_SECRET = process.env.JWT_SECRET || "valmont-hotel-pms-secret-2026";
 
 // Ensure upload directory exists
 const UPLOAD_DIR = path.join(__dirname, "uploads-the-valmont-hotel");
@@ -159,6 +161,55 @@ async function addHostexLog(channel, event, logType = "success") {
   );
 }
 
+function hashPassword(password) {
+  return crypto.createHash("sha256").update(String(password)).digest("hex");
+}
+
+function signAuthToken(payload) {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(
+    JSON.stringify({ ...payload, exp: Date.now() + 24 * 60 * 60 * 1000 })
+  ).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", AUTH_SECRET)
+    .update(`${header}.${body}`)
+    .digest("base64url");
+  return `${header}.${body}.${sig}`;
+}
+
+function verifyAuthToken(token) {
+  if (!token || typeof token !== "string") return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [header, body, sig] = parts;
+  const expectedSig = crypto
+    .createHmac("sha256", AUTH_SECRET)
+    .update(`${header}.${body}`)
+    .digest("base64url");
+  if (sig !== expectedSig) return null;
+  try {
+    const decoded = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    if (decoded.exp && decoded.exp < Date.now()) return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+function requireAdminAuth(req, res, next) {
+  const authHeader = req.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  const user = verifyAuthToken(token);
+  if (!user) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized. Please sign in to the Admin PMS.",
+    });
+  }
+  req.adminUser = user;
+  return next();
+}
+
 // ============================================================================
 // HEALTH CHECK
 // ============================================================================
@@ -170,6 +221,54 @@ app.get("/api/health", async (_, res) => {
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
+});
+
+// ============================================================================
+// AUTHENTICATION ENDPOINTS (/api/auth/login & /api/auth/profile)
+// ============================================================================
+
+app.post("/api/auth/login", async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required.",
+      });
+    }
+
+    const [rows] = await pool.query(
+      "SELECT id, name, email, password_hash, role FROM admin_users WHERE email = ?",
+      [String(email).trim().toLowerCase()]
+    );
+
+    if (!rows.length || rows[0].password_hash !== hashPassword(password)) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password.",
+      });
+    }
+
+    const user = {
+      id: rows[0].id,
+      name: rows[0].name,
+      email: rows[0].email,
+      role: rows[0].role,
+    };
+    const token = signAuthToken(user);
+
+    return res.json({
+      success: true,
+      message: "Login successful.",
+      data: { token, user },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+app.get("/api/auth/profile", requireAdminAuth, (req, res) => {
+  res.json({ success: true, data: req.adminUser });
 });
 
 // ============================================================================
@@ -539,6 +638,12 @@ app.post("/api/bookings", async (req, res, next) => {
 // ============================================================================
 // ADMIN PANEL ENDPOINTS (/admin)
 // ============================================================================
+
+app.use("/api/admin", requireAdminAuth);
+app.use("/api/integrations/hostex", (req, res, next) => {
+  if (req.path === "/webhook") return next();
+  return requireAdminAuth(req, res, next);
+});
 
 app.get("/api/admin/dashboard", async (_, res, next) => {
   try {

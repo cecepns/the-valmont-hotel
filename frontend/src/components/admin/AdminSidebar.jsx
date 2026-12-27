@@ -12,6 +12,7 @@ import {
   ExternalLink,
   PanelLeftClose,
   PanelLeftOpen,
+  LogOut,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -33,6 +34,7 @@ export default function AdminSidebar({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
+  onLogout,
 }) {
   const renderNav = (isMobile = false) => (
     <div className="flex flex-col h-full justify-between">
@@ -111,8 +113,8 @@ export default function AdminSidebar({
         </nav>
       </div>
 
-      {/* Bottom Live Site Link */}
-      <div className="p-3 border-t border-white/10">
+      {/* Bottom Live Site & Sign Out */}
+      <div className="p-3 border-t border-white/10 space-y-1">
         <Link
           href="/"
           className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-sm text-xs font-medium text-white/75 hover:bg-white/10 hover:text-white transition-colors ${
@@ -122,6 +124,20 @@ export default function AdminSidebar({
           <ExternalLink className="w-4 h-4 shrink-0 text-valmont-gold-light" />
           {(!collapsed || isMobile) && <span>View Public Website</span>}
         </Link>
+
+        {onLogout && (
+          <button
+            type="button"
+            onClick={onLogout}
+            title={collapsed && !isMobile ? "Sign Out" : undefined}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-sm text-xs font-medium text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-colors cursor-pointer ${
+              collapsed && !isMobile ? "justify-center px-2" : ""
+            }`}
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            {(!collapsed || isMobile) && <span>Sign Out</span>}
+          </button>
+        )}
       </div>
     </div>
   );

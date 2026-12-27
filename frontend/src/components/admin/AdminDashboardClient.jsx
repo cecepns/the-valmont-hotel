@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Menu, Globe, Bell, RefreshCw } from "lucide-react";
 import {
@@ -32,8 +33,11 @@ const TAB_TITLES = {
 };
 
 export default function AdminDashboardClient() {
+  const router = useRouter();
   const { checkIn, checkOut } = getDefaultDates();
 
+  const [authChecked, setAuthChecked] = useState(false);
+  const [adminUser, setAdminUser] = useState(null);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,8 +78,28 @@ export default function AdminDashboardClient() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const token = localStorage.getItem("valmont_admin_token");
+    if (!token) {
+      router.replace("/admin/login");
+      return;
+    }
+    try {
+      const savedUser = localStorage.getItem("valmont_admin_user");
+      if (savedUser) setAdminUser(JSON.parse(savedUser));
+    } catch {
+      // ignore parse error
+    }
+    setAuthChecked(true);
     fetchAllAdminData();
-  }, [fetchAllAdminData]);
+  }, [fetchAllAdminData, router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("valmont_admin_token");
+    localStorage.removeItem("valmont_admin_user");
+    toast.success("Signed out from Admin PMS.");
+    router.replace("/admin/login");
+  };
 
   const handleOpenNew = (presetRoom = "101", presetCheckIn = checkIn) => {
     const nextDay = new Date(presetCheckIn);
@@ -175,6 +199,14 @@ export default function AdminDashboardClient() {
     }
   };
 
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-valmont-cream text-sm text-valmont-slate">
+        Verifying Admin PMS session...
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex bg-valmont-cream">
       <AdminSidebar
@@ -184,6 +216,7 @@ export default function AdminDashboardClient() {
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        onLogout={handleLogout}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -247,7 +280,11 @@ export default function AdminDashboardClient() {
             <button
               type="button"
               onClick={() =>
-                toast("All systems operational • MySQL & Hostex synced")
+                toast(
+                  `Signed in as ${adminUser?.name || "Administrator"} (${
+                    adminUser?.role || "Staff"
+                  })`
+                )
               }
               aria-label="Notifications"
               className="p-2 rounded-full border border-valmont-sand text-valmont-slate hover:text-valmont-burgundy hover:bg-valmont-cream transition-colors cursor-pointer"
