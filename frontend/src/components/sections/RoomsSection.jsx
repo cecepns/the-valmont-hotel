@@ -12,7 +12,7 @@ import {
   ChevronRight,
   Check,
 } from "lucide-react";
-import { ROOMS_DATA } from "@/data/hotelData";
+import { useHotelContent } from "@/hooks/useHotelContent";
 import { formatIDR } from "@/utils/formatters";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Button from "@/components/ui/Button";
@@ -172,13 +172,14 @@ function RoomCard({ room, onViewDetail, onBookRoom }) {
 }
 
 export default function RoomsSection({ onViewDetail, onBookRoom }) {
+  const { rooms } = useHotelContent();
   const [activeCategory, setActiveCategory] = useState("All");
   const categories = ["All", "Rooms", "Deluxe", "Suites"];
 
   const filteredRooms =
     activeCategory === "All"
-      ? ROOMS_DATA
-      : ROOMS_DATA.filter((r) => r.category === activeCategory);
+      ? rooms
+      : rooms.filter((r) => r.category === activeCategory);
 
   return (
     <section id="rooms" className="py-20 lg:py-28 bg-white">

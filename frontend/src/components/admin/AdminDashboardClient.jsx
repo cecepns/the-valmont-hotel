@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
-import { Menu, Globe, Bell } from "lucide-react";
+import { Menu, Globe, Bell, RefreshCw } from "lucide-react";
 import {
   ROOM_UNITS,
   INITIAL_RESERVATIONS,
@@ -10,11 +10,14 @@ import {
   INITIAL_HOSTEX_LOGS,
 } from "@/data/adminData";
 import { getDefaultDates } from "@/utils/formatters";
+import { request } from "@/utils/request";
+import { API_ENDPOINTS } from "@/utils/endpoints";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import DashboardTab from "@/components/admin/DashboardTab";
 import CalendarTab from "@/components/admin/CalendarTab";
 import ReservationsTab from "@/components/admin/ReservationsTab";
 import RoomsInventoryTab from "@/components/admin/RoomsInventoryTab";
+import ContentManagementTab from "@/components/admin/ContentManagementTab";
 import HostexIntegrationTab from "@/components/admin/HostexIntegrationTab";
 import ReservationFormModal from "@/components/admin/ReservationFormModal";
 import ConfirmModal from "@/components/admin/ConfirmModal";
@@ -24,6 +27,7 @@ const TAB_TITLES = {
   calendar: "Reservation Calendar (Tape Chart)",
   reservations: "Reservations Management",
   rooms: "Rooms & Housekeeping",
+  content: "Website Content & Rates",
   hostex: "Hostex Channel Manager",
 };
 
@@ -38,18 +42,40 @@ export default function AdminDashboardClient() {
   const [roomUnits, setRoomUnits] = useState(ROOM_UNITS);
   const [channels, setChannels] = useState(INITIAL_HOSTEX_CHANNELS);
   const [logs, setLogs] = useState(INITIAL_HOSTEX_LOGS);
+  const [apiConnected, setApiConnected] = useState(false);
+  const [loadingDashboard, setLoadingDashboard] = useState(true);
 
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingReservation, setEditingReservation] = useState(null);
   const [deletingTarget, setDeletingTarget] = useState(null);
 
-  const addHostexLog = (channel, event) => {
-    const now = new Date().toTimeString().slice(0, 8);
-    setLogs((prev) => [
-      { id: `log-${Date.now()}`, time: now, channel, event, type: "success" },
-      ...prev,
-    ]);
-  };
+  const fetchAllAdminData = useCallback(async () => {
+    setLoadingDashboard(true);
+    try {
+      const [dashRes, hostexRes] = await Promise.all([
+        request.get(API_ENDPOINTS.ADMIN.DASHBOARD),
+        request.get(API_ENDPOINTS.HOSTEX.STATUS),
+      ]);
+
+      if (dashRes?.success && dashRes.data) {
+        setReservations(dashRes.data.reservations);
+        setRoomUnits(dashRes.data.roomUnits);
+        setChannels(dashRes.data.channels);
+        setApiConnected(true);
+      }
+      if (hostexRes?.success && hostexRes.data) {
+        setLogs(hostexRes.data.logs);
+      }
+    } catch {
+      setApiConnected(false);
+    } finally {
+      setLoadingDashboard(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchAllAdminData();
+  }, [fetchAllAdminData]);
 
   const handleOpenNew = (presetRoom = "101", presetCheckIn = checkIn) => {
     const nextDay = new Date(presetCheckIn);
@@ -72,68 +98,81 @@ export default function AdminDashboardClient() {
     setFormModalOpen(true);
   };
 
-  const handleSaveReservation = (payload, isEdit) => {
-    if (isEdit) {
-      setReservations((prev) =>
-        prev.map((r) => (r.id === payload.id ? payload : r))
-      );
-      toast.success(`Reservation ${payload.id} updated & pushed to Hostex.`);
-      addHostexLog(
-        payload.channel,
-        `Updated reservation #${payload.id} for ${payload.guestName}`
-      );
-    } else {
-      setReservations((prev) => [payload, ...prev]);
-      toast.success(`Reservation ${payload.id} created & synced via Hostex.`);
-      addHostexLog(
-        payload.channel,
-        `New reservation #${payload.id} pushed to Hostex inventory`
-      );
+  const handleSaveReservation = async (payload, isEdit) => {
+    try {
+      if (isEdit) {
+        await request.put(
+          API_ENDPOINTS.ADMIN.RESERVATION_DETAIL(payload.id),
+          payload
+        );
+        toast.success(`Reservation ${payload.id} updated in MySQL & Hostex!`);
+      } else {
+        await request.post(API_ENDPOINTS.ADMIN.RESERVATIONS, payload);
+        toast.success(`Reservation created in MySQL & pushed to Hostex!`);
+      }
+      await fetchAllAdminData();
+    } catch (err) {
+      toast.error(err.message || "Failed to save reservation.");
     }
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (!deletingTarget) return;
-    setReservations((prev) => prev.filter((r) => r.id !== deletingTarget.id));
-    toast.success(`Reservation ${deletingTarget.id} deleted.`);
-    addHostexLog(
-      deletingTarget.channel,
-      `Released Room ${deletingTarget.roomUnit} after deleting #${deletingTarget.id}`
-    );
-    setDeletingTarget(null);
-  };
-
-  const handleUpdateUnitStatus = (unitId, newStatus) => {
-    setRoomUnits((prev) =>
-      prev.map((u) => (u.id === unitId ? { ...u, status: newStatus } : u))
-    );
-  };
-
-  const handleSyncChannel = (channelId) => {
-    setChannels((prev) =>
-      prev.map((c) => (c.id === channelId ? { ...c, lastSync: "Just now" } : c))
-    );
-    const ch = channels.find((c) => c.id === channelId);
-    if (ch) {
-      addHostexLog(ch.name, "Manual availability & rate parity sync completed");
+    try {
+      await request.remove(
+        API_ENDPOINTS.ADMIN.RESERVATION_DETAIL(deletingTarget.id)
+      );
+      toast.success(`Reservation ${deletingTarget.id} deleted from MySQL.`);
+      setDeletingTarget(null);
+      await fetchAllAdminData();
+    } catch (err) {
+      toast.error(err.message || "Failed to delete reservation.");
     }
   };
 
-  const handleSyncAll = () => {
-    setChannels((prev) => prev.map((c) => ({ ...c, lastSync: "Just now" })));
-    addHostexLog(
-      "All Channels",
-      "Full 2-way inventory & rate parity sync via Hostex API"
-    );
+  const handleUpdateUnitStatus = async (unitId, newStatus) => {
+    try {
+      await request.put(API_ENDPOINTS.ADMIN.ROOM_UNIT_DETAIL(unitId), {
+        status: newStatus,
+      });
+      setRoomUnits((prev) =>
+        prev.map((u) => (u.id === unitId ? { ...u, status: newStatus } : u))
+      );
+    } catch (err) {
+      toast.error(err.message || "Failed to update room status.");
+    }
   };
 
-  const handleToggleTwoWay = (channelId) => {
-    setChannels((prev) =>
-      prev.map((c) =>
-        c.id === channelId ? { ...c, twoWaySync: !c.twoWaySync } : c
-      )
-    );
-    toast.success("Channel 2-way sync preference updated.");
+  const handleSyncChannel = async (channelId) => {
+    try {
+      await request.post(API_ENDPOINTS.HOSTEX.SYNC_CHANNEL(channelId));
+      await fetchAllAdminData();
+    } catch (err) {
+      toast.error(err.message || "Channel sync failed.");
+    }
+  };
+
+  const handleSyncAll = async () => {
+    try {
+      await request.post(API_ENDPOINTS.HOSTEX.SYNC_ALL);
+      await fetchAllAdminData();
+    } catch (err) {
+      toast.error(err.message || "Sync all failed.");
+    }
+  };
+
+  const handleToggleTwoWay = async (channelId) => {
+    const target = channels.find((c) => c.id === channelId);
+    if (!target) return;
+    try {
+      await request.put(API_ENDPOINTS.HOSTEX.UPDATE_CHANNEL(channelId), {
+        twoWaySync: !target.twoWaySync,
+      });
+      toast.success("Channel 2-way sync preference updated.");
+      await fetchAllAdminData();
+    } catch (err) {
+      toast.error(err.message || "Failed to update channel.");
+    }
   };
 
   return (
@@ -169,7 +208,22 @@ export default function AdminDashboardClient() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span
+              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border ${
+                apiConnected
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  : "bg-amber-50 border-amber-200 text-amber-800"
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  apiConnected ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+              {apiConnected ? "MySQL API Live" : "Offline Fallback"}
+            </span>
+
             <button
               type="button"
               onClick={() => setActiveTab("hostex")}
@@ -178,10 +232,22 @@ export default function AdminDashboardClient() {
               <Globe className="w-3.5 h-3.5 text-emerald-600" />
               <span>Hostex Connected</span>
             </button>
+
+            <button
+              type="button"
+              onClick={fetchAllAdminData}
+              aria-label="Refresh data"
+              className="p-2 rounded-full border border-valmont-sand text-valmont-slate hover:text-valmont-burgundy hover:bg-valmont-cream transition-colors cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${loadingDashboard ? "animate-spin" : ""}`}
+              />
+            </button>
+
             <button
               type="button"
               onClick={() =>
-                toast("All systems operational • Last Hostex webhook 2m ago")
+                toast("All systems operational • MySQL & Hostex synced")
               }
               aria-label="Notifications"
               className="p-2 rounded-full border border-valmont-sand text-valmont-slate hover:text-valmont-burgundy hover:bg-valmont-cream transition-colors cursor-pointer"
@@ -229,6 +295,8 @@ export default function AdminDashboardClient() {
               onUpdateUnitStatus={handleUpdateUnitStatus}
             />
           )}
+
+          {activeTab === "content" && <ContentManagementTab />}
 
           {activeTab === "hostex" && (
             <HostexIntegrationTab

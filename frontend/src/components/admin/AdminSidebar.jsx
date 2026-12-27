@@ -8,6 +8,7 @@ import {
   ClipboardList,
   BedDouble,
   Globe,
+  FileEdit,
   ExternalLink,
   PanelLeftClose,
   PanelLeftOpen,
@@ -21,6 +22,7 @@ const MENU_ITEMS = [
   { id: "calendar", label: "Reservation Calendar", icon: CalendarDays },
   { id: "reservations", label: "Reservations", icon: ClipboardList },
   { id: "rooms", label: "Rooms & Inventory", icon: BedDouble },
+  { id: "content", label: "Website Content", icon: FileEdit },
   { id: "hostex", label: "Hostex Channel Manager", icon: Globe },
 ];
 

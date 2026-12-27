@@ -4,11 +4,13 @@ import Image from "next/image";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { Tag, Copy, Star, Quote, ArrowRight } from "lucide-react";
-import { SPECIAL_OFFERS, TESTIMONIALS } from "@/data/hotelData";
+import { TESTIMONIALS } from "@/data/hotelData";
+import { useHotelContent } from "@/hooks/useHotelContent";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Button from "@/components/ui/Button";
 
 export default function OffersSection({ onSelectOffer }) {
+  const { offers } = useHotelContent();
   const handleCopyCode = (code) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(code);
@@ -26,7 +28,7 @@ export default function OffersSection({ onSelectOffer }) {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {SPECIAL_OFFERS.map((offer, idx) => (
+          {offers.map((offer, idx) => (
             <motion.div
               key={offer.id}
               initial={{ opacity: 0, y: 20 }}

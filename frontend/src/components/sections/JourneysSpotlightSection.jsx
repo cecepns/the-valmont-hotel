@@ -13,6 +13,7 @@ const JOURNEYS = [
     description:
       "Immerse yourself in timeless neoclassical grandeur—crystal-lit arrival halls, sculpted marble columns, and warm hospitality crafted to create unforgettable moments.",
     image: "/images/lobby/lobby-1.jpeg",
+    video: "/videos/clip-lobby.mp4",
     href: "/facilities",
   },
   {
@@ -21,6 +22,7 @@ const JOURNEYS = [
     description:
       "Wake up to crisp mountain air and sweeping panoramic vistas from our signature Valmont Suite balconies and 360° Sky Terrace Rooftop.",
     image: "/images/rooftop/rooftop-1.jpeg",
+    video: "/videos/clip-rooftop.mp4",
     href: "/rooms",
   },
   {
@@ -29,15 +31,17 @@ const JOURNEYS = [
     description:
       "Savor artisanal breakfast buffets, authentic local highland specialties, and refined continental classics inside Le Valmont All-Day Dining.",
     image: "/images/restaurant/restaurant-1.jpeg",
+    video: "/videos/clip-dining.mp4",
     href: "/dining",
   },
   {
-    id: "celebrations",
-    title: "GRAND CELEBRATIONS",
+    id: "suites",
+    title: "VALMONT SUITE RETREAT",
     description:
-      "Host unforgettable weddings, executive summits, and gala evenings inside our 360 m² pillarless Valmont Grand Ballroom.",
-    image: "/images/ballroom/ballroom-1.jpeg",
-    href: "/meetings",
+      "Unwind in our signature 52 m² suite featuring wrought-iron French balconies opening directly to iconic mountain panoramas.",
+    image: "/images/suite/suite-1.jpeg",
+    video: "/videos/clip-suite.mp4",
+    href: "/rooms",
   },
 ];
 
@@ -57,7 +61,7 @@ export default function JourneysSpotlightSection() {
 
   return (
     <>
-      {/* 1. True Horizontal Sliding Peek Carousel */}
+      {/* 1. True Horizontal Sliding Peek Carousel with Dynamic Video Content */}
       <section className="py-20 lg:py-24 bg-white overflow-hidden">
         <div className="max-w-4xl mx-auto px-4 text-center mb-12">
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium uppercase tracking-[0.06em] text-valmont-burgundy">
@@ -103,17 +107,31 @@ export default function JourneysSpotlightSection() {
                     isCenter ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
                   }`}
                 >
-                  <div className="relative w-full h-[280px] sm:h-[360px] lg:h-[440px] overflow-hidden shadow-luxury">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 92vw, 70vw"
-                      className="object-cover pointer-events-none"
-                    />
+                  <div className="relative w-full h-[280px] sm:h-[360px] lg:h-[440px] overflow-hidden shadow-luxury bg-valmont-charcoal">
+                    {isCenter ? (
+                      <video
+                        key={item.video}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        poster={item.image}
+                        className="w-full h-full object-cover pointer-events-none"
+                      >
+                        <source src={item.video} type="video/mp4" />
+                      </video>
+                    ) : (
+                      <Image
+                        src={item.image}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 768px) 92vw, 70vw"
+                        className="object-cover pointer-events-none"
+                      />
+                    )}
                   </div>
 
-                  {/* Caption + EXPLORE CTA (Visible smoothly on active slide) */}
+                  {/* Caption + EXPLORE CTA */}
                   <div
                     className={`mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-opacity duration-300 ${
                       isCenter ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -161,15 +179,18 @@ export default function JourneysSpotlightSection() {
         </div>
       </section>
 
-      {/* 2. Single Full-Bleed Background Story Section */}
+      {/* 2. Single Full-Bleed Drone Video Background Story Section */}
       <section className="relative min-h-[540px] lg:min-h-[620px] flex items-center overflow-hidden bg-valmont-charcoal">
-        <Image
-          src="/images/building/building-day-1.jpeg"
-          alt="Discover The Valmont Highland Sanctuary"
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="/images/building/building-day-1.jpeg"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+        >
+          <source src="/videos/clip-drone-exterior.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/55 to-black/85" />
 
         <div className="relative z-10 max-w-7xl mx-auto w-full px-6 sm:px-8 lg:px-12 py-16 flex justify-end">

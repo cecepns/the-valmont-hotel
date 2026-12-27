@@ -4,13 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Maximize2, Users, BedDouble, Sparkles } from "lucide-react";
-import { ROOMS_DATA } from "@/data/hotelData";
+import { useHotelContent } from "@/hooks/useHotelContent";
 import SectionHeader from "@/components/ui/SectionHeader";
 
 export default function RoomsShowcaseHome({ onViewDetail }) {
+  const { rooms } = useHotelContent();
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const isHovering = hoveredIdx !== null;
-  const activeRoom = isHovering ? ROOMS_DATA[hoveredIdx] : null;
+  const activeRoom = isHovering ? rooms[hoveredIdx] : null;
 
   return (
     <section id="rooms" className="py-20 lg:py-24 bg-white">
@@ -23,7 +24,7 @@ export default function RoomsShowcaseHome({ onViewDetail }) {
 
         {/* Mobile & Tablet (< lg): Horizontal Swipeable Carousel with Peek */}
         <div className="lg:hidden -mx-4 px-4 overflow-x-auto snap-x snap-mandatory flex gap-4 pb-4 no-scrollbar">
-          {ROOMS_DATA.map((room) => (
+          {rooms.map((room) => (
             <div
               key={room.id}
               onClick={() => onViewDetail(room)}
@@ -99,7 +100,7 @@ export default function RoomsShowcaseHome({ onViewDetail }) {
               isHovering ? "gap-0" : "gap-6"
             }`}
           >
-            {ROOMS_DATA.map((room, idx) => {
+            {rooms.map((room, idx) => {
               const isHovered = hoveredIdx === idx;
               const isOtherHovered = isHovering && !isHovered;
 

@@ -14,25 +14,31 @@ import {
   Send,
 } from "lucide-react";
 import { HOTEL_INFO, NAV_LINKS } from "@/data/hotelData";
+import { request } from "@/utils/request";
+import { API_ENDPOINTS } from "@/utils/endpoints";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
     if (!email.trim() || !email.includes("@")) {
       toast.error("Please enter a valid email address.");
       return;
     }
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      await request.post(API_ENDPOINTS.CONTACT.NEWSLETTER, { email });
       setEmail("");
       toast.success(
         "Thank you for joining The Valmont Circle! Exclusive offers are on their way."
       );
-    }, 500);
+    } catch (err) {
+      toast.error(err.message || "Subscription failed.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

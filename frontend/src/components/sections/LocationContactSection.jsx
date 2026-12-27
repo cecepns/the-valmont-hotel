@@ -4,6 +4,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { MapPin, Phone, Mail, Clock, Send, MessageSquare } from "lucide-react";
 import { HOTEL_INFO } from "@/data/hotelData";
+import { request } from "@/utils/request";
+import { API_ENDPOINTS } from "@/utils/endpoints";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Button from "@/components/ui/Button";
 import LuxurySelect from "@/components/ui/LuxurySelect";
@@ -29,7 +31,7 @@ export default function LocationContactSection() {
   });
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       toast.error("Please fill in your name, email, and message.");
@@ -37,8 +39,8 @@ export default function LocationContactSection() {
     }
 
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await request.post(API_ENDPOINTS.CONTACT.SEND, form);
       toast.success(
         `Thank you, ${form.name}! Our concierge team will reply shortly.`
       );
@@ -49,7 +51,11 @@ export default function LocationContactSection() {
         subject: "Room Reservation",
         message: "",
       });
-    }, 650);
+    } catch (err) {
+      toast.error(err.message || "Failed to send inquiry.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -19,12 +19,14 @@ import {
   Minus,
   Layers,
 } from "lucide-react";
-import { ROOMS_DATA, HOTEL_INFO } from "@/data/hotelData";
+import { HOTEL_INFO } from "@/data/hotelData";
+import { useHotelContent } from "@/hooks/useHotelContent";
+import { request } from "@/utils/request";
+import { API_ENDPOINTS } from "@/utils/endpoints";
 import {
   formatIDR,
   calculateNights,
   getDefaultDates,
-  generateBookingCode,
 } from "@/utils/formatters";
 import { useHotelActions } from "@/context/BookingContext";
 import LuxuryDatePicker from "@/components/ui/LuxuryDatePicker";
@@ -104,10 +106,13 @@ function formatDateBox(iso) {
 }
 
 export default function BookingPageClient() {
+  const { rooms: liveRooms } = useHotelContent();
   const { bookingState, updateBooking, openRoomDetail } = useHotelActions();
   const { today } = getDefaultDates();
 
   const [step, setStep] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [assignedUnit, setAssignedUnit] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [includeTaxInCards, setIncludeTaxInCards] = useState(false);
   const [selectedAddons, setSelectedAddons] = useState([]);
@@ -124,17 +129,17 @@ export default function BookingPageClient() {
 
   const selectedRoom = useMemo(
     () =>
-      ROOMS_DATA.find((r) => r.id === bookingState.selectedRoomId) ||
-      ROOMS_DATA[0],
-    [bookingState.selectedRoomId]
+      liveRooms.find((r) => r.id === bookingState.selectedRoomId) ||
+      liveRooms[0],
+    [liveRooms, bookingState.selectedRoomId]
   );
 
   const filteredRooms = useMemo(() => {
-    if (categoryFilter === "ALL") return ROOMS_DATA;
-    return ROOMS_DATA.filter(
+    if (categoryFilter === "ALL") return liveRooms;
+    return liveRooms.filter(
       (r) => r.category.toUpperCase() === categoryFilter
     );
-  }, [categoryFilter]);
+  }, [liveRooms, categoryFilter]);
 
   const nights = calculateNights(bookingState.checkIn, bookingState.checkOut);
   const roomSubtotal =
@@ -186,7 +191,7 @@ export default function BookingPageClient() {
     }
   };
 
-  const handleConfirmBooking = (e) => {
+  const handleConfirmBooking = async (e) => {
     e.preventDefault();
     if (
       !guestInfo.fullName.trim() ||
@@ -196,11 +201,35 @@ export default function BookingPageClient() {
       toast.error("Please fill in your full name, email, and phone number.");
       return;
     }
-    const code = generateBookingCode();
-    setBookingRef(code);
-    setStep(4);
-    toast.success(`Reservation confirmed! Reference: ${code}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    setSubmitting(true);
+    try {
+      const res = await request.post(API_ENDPOINTS.BOOKINGS.CREATE, {
+        roomTypeId: selectedRoom.id,
+        checkIn: bookingState.checkIn,
+        checkOut: bookingState.checkOut,
+        adults: bookingState.adults,
+        roomsCount: bookingState.rooms,
+        promoCode: bookingState.promoCode,
+        addons: selectedAddons,
+        fullName: guestInfo.fullName,
+        email: guestInfo.email,
+        phone: guestInfo.phone,
+        arrivalTime: guestInfo.arrivalTime,
+        specialRequest: guestInfo.specialRequest,
+      });
+
+      const code = res?.data?.id || "VLM-CONFIRMED";
+      setBookingRef(code);
+      setAssignedUnit(res?.data?.roomUnit || "");
+      setStep(4);
+      toast.success(`Reservation confirmed! Reference: ${code}`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      toast.error(err.message || "Failed to submit reservation.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -664,8 +693,8 @@ export default function BookingPageClient() {
                         <ChevronLeft className="w-4 h-4" />
                         Back to Enhancements
                       </Button>
-                      <Button type="submit" variant="primary" size="lg">
-                        Complete Reservation
+                      <Button type="submit" variant="primary" size="lg" disabled={submitting}>
+                        {submitting ? "Confirming..." : "Complete Reservation"}
                       </Button>
                     </div>
                   </form>
@@ -702,7 +731,8 @@ export default function BookingPageClient() {
 
                   <p className="text-sm text-valmont-slate max-w-lg mx-auto leading-relaxed">
                     Thank you, <strong>{guestInfo.fullName}</strong>. Your stay in{" "}
-                    <strong>{selectedRoom.name}</strong> ({nights} night
+                    <strong>{selectedRoom.name}</strong>
+                    {assignedUnit ? ` (Room ${assignedUnit})` : ""} ({nights} night
                     {nights > 1 ? "s" : ""}, {checkInBox.day} {checkInBox.sub} –{" "}
                     {checkOutBox.day} {checkOutBox.sub}) is confirmed. A copy of
                     your itinerary has been sent to{" "}
