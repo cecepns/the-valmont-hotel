@@ -275,6 +275,33 @@ app.get("/api/auth/profile", requireAdminAuth, (req, res) => {
 // PUBLIC WEBSITE CONTENT ENDPOINTS (Rooms, Offers, Contact, Newsletter)
 // ============================================================================
 
+app.get("/api/settings", async (_, res, next) => {
+  try {
+    const [rows] = await pool.query("SELECT * FROM hotel_settings WHERE id = 1");
+    if (!rows.length) {
+      return res.json({ success: true, data: null });
+    }
+    const r = rows[0];
+    return res.json({
+      success: true,
+      data: {
+        address: r.address,
+        phone: r.phone,
+        whatsapp: r.whatsapp,
+        email: r.email,
+        eventsEmail: r.events_email,
+        checkInTime: r.check_in_time,
+        checkOutTime: r.check_out_time,
+        instagramUrl: r.instagram_url,
+        facebookUrl: r.facebook_url,
+        tiktokUrl: r.tiktok_url,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 app.get("/api/rooms", async (req, res, next) => {
   try {
     const { page, limit, offset, search } = parsePagination(req.query);
@@ -327,6 +354,67 @@ app.get("/api/rooms/:id", async (req, res, next) => {
       return res.status(404).json({ success: false, message: "Room type not found." });
     }
     return res.json({ success: true, data: formatRoomTypeRow(rows[0]) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+app.put("/api/admin/settings", async (req, res, next) => {
+  try {
+    const {
+      address,
+      phone,
+      whatsapp,
+      email,
+      eventsEmail,
+      checkInTime,
+      checkOutTime,
+      instagramUrl,
+      facebookUrl,
+      tiktokUrl,
+    } = req.body;
+
+    if (!address || !email || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Address, phone, and email are required.",
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO hotel_settings (
+        id, address, phone, whatsapp, email, events_email,
+        check_in_time, check_out_time, instagram_url, facebook_url, tiktok_url
+      ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE
+        address = VALUES(address),
+        phone = VALUES(phone),
+        whatsapp = VALUES(whatsapp),
+        email = VALUES(email),
+        events_email = VALUES(events_email),
+        check_in_time = VALUES(check_in_time),
+        check_out_time = VALUES(check_out_time),
+        instagram_url = VALUES(instagram_url),
+        facebook_url = VALUES(facebook_url),
+        tiktok_url = VALUES(tiktok_url)`,
+      [
+        String(address).trim(),
+        String(phone).trim(),
+        String(whatsapp || phone).trim(),
+        String(email).trim(),
+        String(eventsEmail || email).trim(),
+        String(checkInTime || "14:00 WIB").trim(),
+        String(checkOutTime || "12:00 WIB").trim(),
+        String(instagramUrl || "").trim(),
+        String(facebookUrl || "").trim(),
+        String(tiktokUrl || "").trim(),
+      ]
+    );
+
+    return res.json({
+      success: true,
+      message: "Hotel contact & social media settings updated.",
+    });
   } catch (err) {
     return next(err);
   }

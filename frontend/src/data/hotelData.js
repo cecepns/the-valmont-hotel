@@ -7,13 +7,17 @@ export const HOTEL_INFO = {
   logoLight: "/images/logo-light.png",
   rating: 4.9,
   reviewCount: 428,
-  address: "Jl. Ahmad Yani No. 88, Pusat Kota, Bukittinggi, Sumatera Barat 26115",
+  address:
+    "Jl. Sudirman No. 15, RW 001 RT 002, Kel. Tarok Dipo, Kec. Guguk Panjang (Guguak Panjang), Kota Bukittinggi, Sumatera Barat 26138",
   phone: "+62 752 880 1888",
   whatsapp: "+6281288001888",
   email: "reservations@thevalmonthotel.com",
   eventsEmail: "events@thevalmonthotel.com",
   checkInTime: "14:00 WIB",
   checkOutTime: "12:00 WIB",
+  instagramUrl: "https://instagram.com/thevalmonthotel",
+  facebookUrl: "https://facebook.com/thevalmonthotel",
+  tiktokUrl: "https://tiktok.com/@thevalmonthotel",
   stats: [
     { label: "Luxury Rooms & Suites", value: "84" },
     { label: "Grand Ballroom Capacity", value: "300+" },

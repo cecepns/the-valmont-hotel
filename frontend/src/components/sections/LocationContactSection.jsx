@@ -3,7 +3,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { MapPin, Phone, Mail, Clock, Send, MessageSquare } from "lucide-react";
-import { HOTEL_INFO } from "@/data/hotelData";
+import { useHotelContent } from "@/hooks/useHotelContent";
 import { request } from "@/utils/request";
 import { API_ENDPOINTS } from "@/utils/endpoints";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -22,6 +22,7 @@ const INQUIRY_TOPIC_OPTIONS = [
 ];
 
 export default function LocationContactSection() {
+  const { hotelInfo } = useHotelContent();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -83,7 +84,7 @@ export default function LocationContactSection() {
                   <div>
                     <p className="font-semibold text-valmont-charcoal">Address</p>
                     <p className="text-valmont-slate mt-0.5">
-                      {HOTEL_INFO.address}
+                      {hotelInfo.address}
                     </p>
                   </div>
                 </div>
@@ -96,7 +97,7 @@ export default function LocationContactSection() {
                     <p className="font-semibold text-valmont-charcoal">
                       Reservations & Front Desk
                     </p>
-                    <p className="text-valmont-slate mt-0.5">{HOTEL_INFO.phone}</p>
+                    <p className="text-valmont-slate mt-0.5">{hotelInfo.phone}</p>
                   </div>
                 </div>
 
@@ -106,8 +107,8 @@ export default function LocationContactSection() {
                   </div>
                   <div>
                     <p className="font-semibold text-valmont-charcoal">Email</p>
-                    <p className="text-valmont-slate mt-0.5">{HOTEL_INFO.email}</p>
-                    <p className="text-valmont-slate">{HOTEL_INFO.eventsEmail}</p>
+                    <p className="text-valmont-slate mt-0.5">{hotelInfo.email}</p>
+                    <p className="text-valmont-slate">{hotelInfo.eventsEmail}</p>
                   </div>
                 </div>
 
@@ -120,8 +121,8 @@ export default function LocationContactSection() {
                       Check-In / Check-Out
                     </p>
                     <p className="text-valmont-slate mt-0.5">
-                      Check-in: {HOTEL_INFO.checkInTime} • Check-out:{" "}
-                      {HOTEL_INFO.checkOutTime}
+                      Check-in: {hotelInfo.checkInTime} • Check-out:{" "}
+                      {hotelInfo.checkOutTime}
                     </p>
                   </div>
                 </div>
@@ -129,7 +130,7 @@ export default function LocationContactSection() {
 
               <div className="pt-3 border-t border-valmont-sand">
                 <a
-                  href={`https://wa.me/${HOTEL_INFO.whatsapp.replace("+", "")}?text=Hello%20The%20Valmont%20Hotel%2C%20I%20would%20like%20to%20inquire%20about%20a%20stay.`}
+                  href={`https://wa.me/${hotelInfo.whatsapp.replace("+", "")}?text=Hello%20The%20Valmont%20Hotel%2C%20I%20would%20like%20to%20inquire%20about%20a%20stay.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#1F7A4C] hover:bg-[#17613B] text-white text-xs font-semibold uppercase tracking-widest rounded-sm transition-colors"

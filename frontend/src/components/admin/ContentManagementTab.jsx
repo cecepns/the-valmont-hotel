@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import { Pencil, Save, X, FileEdit, Tag } from "lucide-react";
+import { Pencil, Save, X, FileEdit, Tag, MapPin } from "lucide-react";
 import { request } from "@/utils/request";
 import { API_ENDPOINTS } from "@/utils/endpoints";
+import { HOTEL_INFO } from "@/data/hotelData";
 import { formatIDR } from "@/utils/formatters";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
@@ -12,19 +13,36 @@ import Button from "@/components/ui/Button";
 export default function ContentManagementTab() {
   const [rooms, setRooms] = useState([]);
   const [offers, setOffers] = useState([]);
+  const [settings, setSettings] = useState({
+    address: HOTEL_INFO.address,
+    phone: HOTEL_INFO.phone,
+    whatsapp: HOTEL_INFO.whatsapp,
+    email: HOTEL_INFO.email,
+    eventsEmail: HOTEL_INFO.eventsEmail,
+    checkInTime: HOTEL_INFO.checkInTime,
+    checkOutTime: HOTEL_INFO.checkOutTime,
+    instagramUrl: HOTEL_INFO.instagramUrl,
+    facebookUrl: HOTEL_INFO.facebookUrl,
+    tiktokUrl: HOTEL_INFO.tiktokUrl,
+  });
   const [loading, setLoading] = useState(true);
   const [editingRoom, setEditingRoom] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [roomsRes, offersRes] = await Promise.all([
+      const [roomsRes, offersRes, settingsRes] = await Promise.all([
         request.get(API_ENDPOINTS.ROOMS.LIST, { limit: 20 }),
         request.get(API_ENDPOINTS.OFFERS.LIST, { limit: 20 }),
+        request.get(API_ENDPOINTS.SETTINGS.GET),
       ]);
       if (roomsRes?.success) setRooms(roomsRes.data);
       if (offersRes?.success) setOffers(offersRes.data);
+      if (settingsRes?.success && settingsRes.data) {
+        setSettings((prev) => ({ ...prev, ...settingsRes.data }));
+      }
     } catch (err) {
       toast.error(err.message || "Failed to load website content.");
     } finally {
@@ -35,6 +53,23 @@ export default function ContentManagementTab() {
   useEffect(() => {
     loadData();
   }, []);
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    if (!settings.address.trim() || !settings.email.trim() || !settings.phone.trim()) {
+      toast.error("Address, email, and phone are required.");
+      return;
+    }
+    setSavingSettings(true);
+    try {
+      await request.put(API_ENDPOINTS.ADMIN.SETTINGS_UPDATE, settings);
+      toast.success("Hotel address, email & social media links updated!");
+    } catch (err) {
+      toast.error(err.message || "Failed to update hotel settings.");
+    } finally {
+      setSavingSettings(false);
+    }
+  };
 
   const handleSaveRoom = async (e) => {
     e.preventDefault();
@@ -65,6 +100,134 @@ export default function ContentManagementTab() {
 
   return (
     <div className="space-y-6">
+      {/* Hotel Address, Email & Social Media Manager */}
+      <form
+        onSubmit={handleSaveSettings}
+        className="bg-white rounded-sm border border-valmont-sand shadow-sm p-5 space-y-5"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-valmont-sand">
+          <div>
+            <h2 className="font-serif text-2xl font-semibold text-valmont-charcoal flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-valmont-burgundy" />
+              Hotel Address, Contact & Social Media
+            </h2>
+            <p className="text-xs text-valmont-slate mt-0.5">
+              Changes saved here automatically update the Footer and Contact
+              page across the public website.
+            </p>
+          </div>
+          <Button type="submit" variant="primary" disabled={savingSettings}>
+            <Save className="w-4 h-4" />
+            {savingSettings ? "Saving..." : "Save Contact & Links"}
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="md:col-span-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-valmont-slate mb-1">
+              Hotel Full Address *
+            </label>
+            <textarea
+              rows={2}
+              value={settings.address}
+              onChange={(e) =>
+                setSettings({ ...settings, address: e.target.value })
+              }
+              className="w-full px-3.5 py-2 text-sm border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-valmont-slate mb-1">
+              Reservations Email *
+            </label>
+            <input
+              type="email"
+              value={settings.email}
+              onChange={(e) =>
+                setSettings({ ...settings, email: e.target.value })
+              }
+              className="w-full px-3.5 py-2 text-sm border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-valmont-slate mb-1">
+              Events & Ballroom Email
+            </label>
+            <input
+              type="email"
+              value={settings.eventsEmail}
+              onChange={(e) =>
+                setSettings({ ...settings, eventsEmail: e.target.value })
+              }
+              className="w-full px-3.5 py-2 text-sm border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-valmont-slate mb-1">
+              Phone Number *
+            </label>
+            <input
+              type="text"
+              value={settings.phone}
+              onChange={(e) =>
+                setSettings({ ...settings, phone: e.target.value })
+              }
+              className="w-full px-3.5 py-2 text-sm border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-valmont-slate mb-1">
+              WhatsApp Number
+            </label>
+            <input
+              type="text"
+              value={settings.whatsapp}
+              onChange={(e) =>
+                setSettings({ ...settings, whatsapp: e.target.value })
+              }
+              className="w-full px-3.5 py-2 text-sm border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-valmont-slate mb-1">
+              Instagram URL
+            </label>
+            <input
+              type="url"
+              value={settings.instagramUrl}
+              onChange={(e) =>
+                setSettings({ ...settings, instagramUrl: e.target.value })
+              }
+              placeholder="https://instagram.com/..."
+              className="w-full px-3.5 py-2 text-sm border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-valmont-slate mb-1">
+              Facebook URL
+            </label>
+            <input
+              type="url"
+              value={settings.facebookUrl}
+              onChange={(e) =>
+                setSettings({ ...settings, facebookUrl: e.target.value })
+              }
+              placeholder="https://facebook.com/..."
+              className="w-full px-3.5 py-2 text-sm border border-valmont-sand rounded-sm bg-valmont-cream/40 focus:outline-none focus:border-valmont-burgundy"
+            />
+          </div>
+        </div>
+      </form>
+
       {/* Room Types & Public Website Rates */}
       <div className="bg-white rounded-sm border border-valmont-sand shadow-sm p-5 space-y-4">
         <div className="flex items-center justify-between">

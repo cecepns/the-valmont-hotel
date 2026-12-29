@@ -25,6 +25,9 @@ export const API_ENDPOINTS = {
   OFFERS: {
     LIST: "/offers",
   },
+  SETTINGS: {
+    GET: "/settings",
+  },
   CONTACT: {
     SEND: "/contact",
     NEWSLETTER: "/newsletter/subscribe",
@@ -37,6 +40,7 @@ export const API_ENDPOINTS = {
     ROOM_UNIT_DETAIL: (id) => `/admin/rooms-inventory/${id}`,
     ROOM_TYPE_UPDATE: (id) => `/admin/rooms/${id}`,
     OFFER_UPDATE: (id) => `/admin/offers/${id}`,
+    SETTINGS_UPDATE: "/admin/settings",
     INQUIRIES: "/admin/inquiries",
     UPLOAD: "/admin/upload",
   },

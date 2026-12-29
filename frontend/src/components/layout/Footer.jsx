@@ -14,12 +14,14 @@ import {
   Send,
 } from "lucide-react";
 import { HOTEL_INFO, NAV_LINKS } from "@/data/hotelData";
+import { useHotelContent } from "@/hooks/useHotelContent";
 import { request } from "@/utils/request";
 import { API_ENDPOINTS } from "@/utils/endpoints";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
   const { t } = useLanguage();
+  const { hotelInfo } = useHotelContent();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -61,20 +63,28 @@ export default function Footer() {
               {HOTEL_INFO.shortDescription}
             </p>
             <div className="flex items-center gap-3 pt-2">
-              <Link
-                href="/contact"
-                aria-label="Instagram"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center hover:border-valmont-gold hover:text-valmont-gold transition-colors"
-              >
-                <Instagram className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/contact"
-                aria-label="Facebook"
-                className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center hover:border-valmont-gold hover:text-valmont-gold transition-colors"
-              >
-                <Facebook className="w-4 h-4" />
-              </Link>
+              {hotelInfo.instagramUrl && (
+                <a
+                  href={hotelInfo.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center hover:border-valmont-gold hover:text-valmont-gold transition-colors"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+              )}
+              {hotelInfo.facebookUrl && (
+                <a
+                  href={hotelInfo.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center hover:border-valmont-gold hover:text-valmont-gold transition-colors"
+                >
+                  <Facebook className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -103,22 +113,22 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-white/70">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-valmont-gold shrink-0 mt-1" />
-                <span>{HOTEL_INFO.address}</span>
+                <span>{hotelInfo.address}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-valmont-gold shrink-0" />
-                <span>{HOTEL_INFO.phone}</span>
+                <span>{hotelInfo.phone}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-valmont-gold shrink-0" />
-                <span>{HOTEL_INFO.email}</span>
+                <span>{hotelInfo.email}</span>
               </li>
               <li className="flex items-start gap-3">
                 <Clock className="w-4 h-4 text-valmont-gold shrink-0 mt-1" />
                 <span>
-                  Check-in: {HOTEL_INFO.checkInTime}
+                  Check-in: {hotelInfo.checkInTime}
                   <br />
-                  Check-out: {HOTEL_INFO.checkOutTime}
+                  Check-out: {hotelInfo.checkOutTime}
                 </span>
               </li>
             </ul>
@@ -156,9 +166,6 @@ export default function Footer() {
             © {new Date().getFullYear()} {HOTEL_INFO.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/admin" className="hover:text-white transition-colors">
-              Admin PMS Demo
-            </Link>
             <Link href="/contact" className="hover:text-white transition-colors">
               FAQ & Policies
             </Link>
