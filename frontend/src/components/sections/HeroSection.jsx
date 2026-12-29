@@ -38,7 +38,7 @@ export default function HeroSection() {
           className="w-full h-full object-cover scale-[1.03]"
         >
           <source
-            src="/videos/valmont-hero-intro.mp4"
+            src="/videos/valmont-hero-clipped.mp4"
             type="video/mp4"
           />
         </video>
